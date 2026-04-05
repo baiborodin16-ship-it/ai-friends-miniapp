@@ -20,7 +20,6 @@
             padding-bottom: 80px;
         }
 
-        /* Заголовок */
         .header {
             text-align: center;
             margin-bottom: 24px;
@@ -36,7 +35,6 @@
             opacity: 0.7;
         }
 
-        /* Карточка бонуса */
         .bonus-card {
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             border-radius: 16px;
@@ -73,7 +71,6 @@
             transform: scale(0.98);
         }
 
-        /* Сетка персонажей */
         .characters-grid {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
@@ -104,6 +101,13 @@
             align-items: center;
             justify-content: center;
             font-size: 40px;
+            overflow: hidden;
+        }
+
+        .character-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
         }
 
         .character-name {
@@ -117,7 +121,6 @@
             opacity: 0.6;
         }
 
-        /* Модальное окно с биографией */
         .modal {
             display: none;
             position: fixed;
@@ -155,6 +158,13 @@
             align-items: center;
             justify-content: center;
             font-size: 50px;
+            overflow: hidden;
+        }
+
+        .modal-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
         }
 
         .modal-name {
@@ -186,7 +196,6 @@
             width: 100%;
         }
 
-        /* Кнопка возврата в бот */
         .back-button {
             position: fixed;
             bottom: 20px;
@@ -215,20 +224,16 @@
         <p>Выбери персонажа или забери бонус</p>
     </div>
 
-    <!-- Бонусная карточка -->
     <div class="bonus-card" id="bonusCard">
         <h3>🎁 Ежедневный бонус</h3>
         <div class="bonus-value" id="bonusValue">+30 сообщений</div>
         <button id="claimBonusBtn">Забрать бонус</button>
     </div>
 
-    <!-- Сетка персонажей -->
     <div class="characters-grid" id="charactersGrid"></div>
 
-    <!-- Кнопка возврата в бот -->
     <button class="back-button" id="backToBotBtn">📱 Вернуться в бот</button>
 
-    <!-- Модальное окно с биографией -->
     <div class="modal" id="modal">
         <div class="modal-content">
             <div class="modal-avatar" id="modalAvatar"></div>
@@ -240,31 +245,37 @@
     </div>
 
     <script>
-        // Инициализация Telegram WebApp
         const tg = window.Telegram.WebApp;
         tg.ready();
         tg.expand();
 
-        // Данные персонажей
+        // Данные персонажей с фото (для Изабель фото добавлено)
         const characters = [
-            { id: 1, name: "София", mode: "Дружеский", age: 24, emoji: "👫", desc: "Добрая, заботливая, внимательная. Всегда поддержит, выслушает и даст совет. Лучшая подруга, о которой можно мечтать." },
-            { id: 2, name: "Изабель", mode: "Флирт", age: 23, emoji: "🔥", desc: "Дерзкая, игривая, кокетливая. Любит провоцировать, делать комплименты и создавать искру. С ней не соскучишься." },
-            { id: 3, name: "Милана", mode: "Романтик", age: 22, emoji: "💝", desc: "Нежная, романтичная, чувственная. Верит в настоящую любовь, красивые жесты и судьбу. Мечтает о закатах и цветах." },
-            { id: 4, name: "Анна", mode: "Заботливый", age: 28, emoji: "🤗", desc: "Мягкая, опекающая, тёплая. Как старшая сестра — спросит как дела, обнимет, приголубит. Умеет утешить." },
-            { id: 5, name: "Виктория", mode: "Спорный", age: 26, emoji: "⚡", desc: "Холодная, властная, требовательная. Держит дистанцию, проверяет на прочность. Любит, когда её слушаются." },
-            { id: 6, name: "Ксюша", mode: "Юмор", age: 21, emoji: "😂", desc: "Весёлая, саркастичная, энергичная. Жизнь — это кайф! Обожает мемы, подколы и ржать в голос." },
-            { id: 7, name: "Ева", mode: "Наставник", age: 32, emoji: "📚", desc: "Мудрая, мотивирующая, структурная. Поможет с целями, планами, мотивацией. Даст чёткие советы." },
-            { id: 8, name: "Психолог", mode: "Слушатель", age: 30, emoji: "🧠", desc: "Спокойная, мудрая, эмпатичная. Поможет разобраться в мыслях, чувствах. Задаст правильные вопросы." }
+            { id: 1, name: "София", mode: "Дружеский", age: 24, emoji: "👫", image: "", desc: "Добрая, заботливая, внимательная. Всегда поддержит, выслушает и даст совет. Лучшая подруга, о которой можно мечтать." },
+            { id: 2, name: "Изабель", mode: "Флирт", age: 23, emoji: "🔥", image: "https://i.ibb.co/93vpt9YC/image.jpg", desc: "Дерзкая, игривая, кокетливая. Любит провоцировать, делать комплименты и создавать искру. С ней не соскучишься." },
+            { id: 3, name: "Милана", mode: "Романтик", age: 22, emoji: "💝", image: "", desc: "Нежная, романтичная, чувственная. Верит в настоящую любовь, красивые жесты и судьбу. Мечтает о закатах и цветах." },
+            { id: 4, name: "Анна", mode: "Заботливый", age: 28, emoji: "🤗", image: "", desc: "Мягкая, опекающая, тёплая. Как старшая сестра — спросит как дела, обнимет, приголубит. Умеет утешить." },
+            { id: 5, name: "Виктория", mode: "Спорный", age: 26, emoji: "⚡", image: "", desc: "Холодная, властная, требовательная. Держит дистанцию, проверяет на прочность. Любит, когда её слушаются." },
+            { id: 6, name: "Ксюша", mode: "Юмор", age: 21, emoji: "😂", image: "", desc: "Весёлая, саркастичная, энергичная. Жизнь — это кайф! Обожает мемы, подколы и ржать в голос." },
+            { id: 7, name: "Ева", mode: "Наставник", age: 32, emoji: "📚", image: "", desc: "Мудрая, мотивирующая, структурная. Поможет с целями, планами, мотивацией. Даст чёткие советы." },
+            { id: 8, name: "Психолог", mode: "Слушатель", age: 30, emoji: "🧠", image: "", desc: "Спокойная, мудрая, эмпатичная. Поможет разобраться в мыслях, чувствах. Задаст правильные вопросы." }
         ];
 
-        // Рендер сетки персонажей
         const grid = document.getElementById('charactersGrid');
         
         characters.forEach(char => {
             const card = document.createElement('div');
             card.className = 'character-card';
+            
+            let avatarHtml = '';
+            if (char.image) {
+                avatarHtml = `<div class="character-avatar"><img src="${char.image}" alt="${char.name}"></div>`;
+            } else {
+                avatarHtml = `<div class="character-avatar">${char.emoji}</div>`;
+            }
+            
             card.innerHTML = `
-                <div class="character-avatar">${char.emoji}</div>
+                ${avatarHtml}
                 <div class="character-name">${char.name}</div>
                 <div class="character-mode">${char.mode}</div>
             `;
@@ -272,7 +283,6 @@
             grid.appendChild(card);
         });
 
-        // Показать модальное окно с биографией
         const modal = document.getElementById('modal');
         const modalAvatar = document.getElementById('modalAvatar');
         const modalName = document.getElementById('modalName');
@@ -280,7 +290,11 @@
         const modalDesc = document.getElementById('modalDesc');
 
         function showModal(char) {
-            modalAvatar.textContent = char.emoji;
+            if (char.image) {
+                modalAvatar.innerHTML = `<img src="${char.image}" alt="${char.name}" style="width:100%;height:100%;object-fit:cover;">`;
+            } else {
+                modalAvatar.textContent = char.emoji;
+            }
             modalName.textContent = char.name;
             modalAge.textContent = `${char.age} лет • ${char.mode}`;
             modalDesc.textContent = char.desc;
@@ -297,10 +311,7 @@
             }
         };
 
-        // Бонусная система
         let claimedToday = false;
-
-        // Проверяем, забирал ли пользователь бонус сегодня
         const lastClaimDate = localStorage.getItem('bonus_last_claim');
         const today = new Date().toDateString();
         
@@ -311,20 +322,17 @@
             document.getElementById('claimBonusBtn').style.opacity = '0.5';
         }
 
-        // Забрать бонус
         document.getElementById('claimBonusBtn').onclick = () => {
             if (claimedToday) {
                 tg.showAlert('🎁 Ты уже забирал бонус сегодня! Возвращайся завтра.');
                 return;
             }
 
-            // Отправляем данные в бот
             tg.sendData(JSON.stringify({
                 action: 'claim_bonus',
                 bonus: 30
             }));
 
-            // Сохраняем в локальное хранилище
             localStorage.setItem('bonus_last_claim', today);
             claimedToday = true;
             
@@ -332,15 +340,13 @@
             document.getElementById('claimBonusBtn').disabled = true;
             document.getElementById('claimBonusBtn').style.opacity = '0.5';
             
-            tg.showAlert('🎉 +10 сообщений зачислены! Возвращайся завтра за новым бонусом.');
+            tg.showAlert('🎉 +30 сообщений зачислены! Возвращайся завтра за новым бонусом.');
         };
 
-        // Кнопка возврата в бот
         document.getElementById('backToBotBtn').onclick = () => {
             tg.close();
         };
 
-        // Показываем приветствие при первом открытии
         tg.showPopup({
             title: '🎭 AI Подруги',
             message: 'Добро пожаловать в приложение!\n\nЗдесь ты можешь:\n• Узнать о персонажах\n• Забрать ежедневный бонус\n• Вернуться в бот',
