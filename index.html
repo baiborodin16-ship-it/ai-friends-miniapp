@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>AI Подруги — Mini App</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: var(--tg-theme-bg-color, #ffffff);
+            color: var(--tg-theme-text-color, #000000);
+            padding: 20px;
+            padding-bottom: 80px;
+        }
+
+        /* Заголовок */
+        .header {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            font-size: 14px;
+            opacity: 0.7;
+        }
+
+        /* Карточка бонуса */
+        .bonus-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 24px;
+            color: white;
+            text-align: center;
+        }
+
+        .bonus-card h3 {
+            font-size: 18px;
+            margin-bottom: 8px;
+        }
+
+        .bonus-card .bonus-value {
+            font-size: 32px;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .bonus-card button {
+            background: rgba(255,255,255,0.2);
+            border: 1px solid rgba(255,255,255,0.3);
+            padding: 10px 20px;
+            border-radius: 30px;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .bonus-card button:active {
+            background: rgba(255,255,255,0.4);
+            transform: scale(0.98);
+        }
+
+        /* Сетка персонажей */
+        .characters-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .character-card {
+            background: var(--tg-theme-secondary-bg-color, #f0f0f0);
+            border-radius: 16px;
+            padding: 16px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .character-card:active {
+            transform: scale(0.98);
+        }
+
+        .character-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            margin: 0 auto 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+        }
+
+        .character-name {
+            font-weight: bold;
+            font-size: 16px;
+            margin-bottom: 4px;
+        }
+
+        .character-mode {
+            font-size: 12px;
+            opacity: 0.6;
+        }
+
+        /* Модальное окно с биографией */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--tg-theme-bg-color, #ffffff);
+            border-radius: 24px;
+            max-width: 320px;
+            width: 100%;
+            padding: 24px;
+            text-align: center;
+        }
+
+        .modal-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            margin: 0 auto 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 50px;
+        }
+
+        .modal-name {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 4px;
+        }
+
+        .modal-age {
+            font-size: 14px;
+            opacity: 0.7;
+            margin-bottom: 16px;
+        }
+
+        .modal-desc {
+            font-size: 14px;
+            line-height: 1.5;
+            margin-bottom: 20px;
+        }
+
+        .modal-close {
+            background: var(--tg-theme-button-color, #2481cc);
+            color: var(--tg-theme-button-text-color, #ffffff);
+            border: none;
+            padding: 12px 24px;
+            border-radius: 30px;
+            font-size: 16px;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        /* Кнопка возврата в бот */
+        .back-button {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            right: 20px;
+            background: var(--tg-theme-button-color, #2481cc);
+            color: var(--tg-theme-button-text-color, #ffffff);
+            border: none;
+            padding: 14px;
+            border-radius: 30px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .back-button:active {
+            transform: scale(0.98);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>🎭 AI Подруги</h1>
+        <p>Выбери персонажа или забери бонус</p>
+    </div>
+
+    <!-- Бонусная карточка -->
+    <div class="bonus-card" id="bonusCard">
+        <h3>🎁 Ежедневный бонус</h3>
+        <div class="bonus-value" id="bonusValue">+30 сообщений</div>
+        <button id="claimBonusBtn">Забрать бонус</button>
+    </div>
+
+    <!-- Сетка персонажей -->
+    <div class="characters-grid" id="charactersGrid"></div>
+
+    <!-- Кнопка возврата в бот -->
+    <button class="back-button" id="backToBotBtn">📱 Вернуться в бот</button>
+
+    <!-- Модальное окно с биографией -->
+    <div class="modal" id="modal">
+        <div class="modal-content">
+            <div class="modal-avatar" id="modalAvatar"></div>
+            <div class="modal-name" id="modalName"></div>
+            <div class="modal-age" id="modalAge"></div>
+            <div class="modal-desc" id="modalDesc"></div>
+            <button class="modal-close" id="modalCloseBtn">Закрыть</button>
+        </div>
+    </div>
+
+    <script>
+        // Инициализация Telegram WebApp
+        const tg = window.Telegram.WebApp;
+        tg.ready();
+        tg.expand();
+
+        // Данные персонажей
+        const characters = [
+            { id: 1, name: "София", mode: "Дружеский", age: 24, emoji: "👫", desc: "Добрая, заботливая, внимательная. Всегда поддержит, выслушает и даст совет. Лучшая подруга, о которой можно мечтать." },
+            { id: 2, name: "Изабель", mode: "Флирт", age: 23, emoji: "🔥", desc: "Дерзкая, игривая, кокетливая. Любит провоцировать, делать комплименты и создавать искру. С ней не соскучишься." },
+            { id: 3, name: "Милана", mode: "Романтик", age: 22, emoji: "💝", desc: "Нежная, романтичная, чувственная. Верит в настоящую любовь, красивые жесты и судьбу. Мечтает о закатах и цветах." },
+            { id: 4, name: "Анна", mode: "Заботливый", age: 28, emoji: "🤗", desc: "Мягкая, опекающая, тёплая. Как старшая сестра — спросит как дела, обнимет, приголубит. Умеет утешить." },
+            { id: 5, name: "Виктория", mode: "Спорный", age: 26, emoji: "⚡", desc: "Холодная, властная, требовательная. Держит дистанцию, проверяет на прочность. Любит, когда её слушаются." },
+            { id: 6, name: "Ксюша", mode: "Юмор", age: 21, emoji: "😂", desc: "Весёлая, саркастичная, энергичная. Жизнь — это кайф! Обожает мемы, подколы и ржать в голос." },
+            { id: 7, name: "Ева", mode: "Наставник", age: 32, emoji: "📚", desc: "Мудрая, мотивирующая, структурная. Поможет с целями, планами, мотивацией. Даст чёткие советы." },
+            { id: 8, name: "Психолог", mode: "Слушатель", age: 30, emoji: "🧠", desc: "Спокойная, мудрая, эмпатичная. Поможет разобраться в мыслях, чувствах. Задаст правильные вопросы." }
+        ];
+
+        // Рендер сетки персонажей
+        const grid = document.getElementById('charactersGrid');
+        
+        characters.forEach(char => {
+            const card = document.createElement('div');
+            card.className = 'character-card';
+            card.innerHTML = `
+                <div class="character-avatar">${char.emoji}</div>
+                <div class="character-name">${char.name}</div>
+                <div class="character-mode">${char.mode}</div>
+            `;
+            card.onclick = () => showModal(char);
+            grid.appendChild(card);
+        });
+
+        // Показать модальное окно с биографией
+        const modal = document.getElementById('modal');
+        const modalAvatar = document.getElementById('modalAvatar');
+        const modalName = document.getElementById('modalName');
+        const modalAge = document.getElementById('modalAge');
+        const modalDesc = document.getElementById('modalDesc');
+
+        function showModal(char) {
+            modalAvatar.textContent = char.emoji;
+            modalName.textContent = char.name;
+            modalAge.textContent = `${char.age} лет • ${char.mode}`;
+            modalDesc.textContent = char.desc;
+            modal.classList.add('active');
+        }
+
+        document.getElementById('modalCloseBtn').onclick = () => {
+            modal.classList.remove('active');
+        };
+
+        modal.onclick = (e) => {
+            if (e.target === modal) {
+                modal.classList.remove('active');
+            }
+        };
+
+        // Бонусная система
+        let claimedToday = false;
+
+        // Проверяем, забирал ли пользователь бонус сегодня
+        const lastClaimDate = localStorage.getItem('bonus_last_claim');
+        const today = new Date().toDateString();
+        
+        if (lastClaimDate === today) {
+            claimedToday = true;
+            document.getElementById('claimBonusBtn').textContent = '✅ Бонус уже получен';
+            document.getElementById('claimBonusBtn').disabled = true;
+            document.getElementById('claimBonusBtn').style.opacity = '0.5';
+        }
+
+        // Забрать бонус
+        document.getElementById('claimBonusBtn').onclick = () => {
+            if (claimedToday) {
+                tg.showAlert('🎁 Ты уже забирал бонус сегодня! Возвращайся завтра.');
+                return;
+            }
+
+            // Отправляем данные в бот
+            tg.sendData(JSON.stringify({
+                action: 'claim_bonus',
+                bonus: 30
+            }));
+
+            // Сохраняем в локальное хранилище
+            localStorage.setItem('bonus_last_claim', today);
+            claimedToday = true;
+            
+            document.getElementById('claimBonusBtn').textContent = '✅ Бонус получен!';
+            document.getElementById('claimBonusBtn').disabled = true;
+            document.getElementById('claimBonusBtn').style.opacity = '0.5';
+            
+            tg.showAlert('🎉 +30 сообщений зачислены! Возвращайся завтра за новым бонусом.');
+        };
+
+        // Кнопка возврата в бот
+        document.getElementById('backToBotBtn').onclick = () => {
+            tg.close();
+        };
+
+        // Показываем приветствие при первом открытии
+        tg.showPopup({
+            title: '🎭 AI Подруги',
+            message: 'Добро пожаловать в приложение!\n\nЗдесь ты можешь:\n• Узнать о персонажах\n• Забрать ежедневный бонус\n• Вернуться в бот',
+            buttons: [{type: 'ok', text: 'Понятно!'}]
+        });
+    </script>
+</body>
+</html>
